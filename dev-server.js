@@ -32,7 +32,7 @@ async function proxyRelease(request, response, requestUrl) {
   }
 
   const headers = new Headers();
-  for (const name of ["accept", "if-modified-since", "if-none-match", "range"]) {
+  for (const name of ["accept", "if-modified-since", "if-none-match"]) {
     const value = request.headers[name];
     if (typeof value === "string") headers.set(name, value);
   }
@@ -44,10 +44,7 @@ async function proxyRelease(request, response, requestUrl) {
     });
     const responseHeaders = new Headers();
     for (const name of [
-      "accept-ranges",
       "cache-control",
-      "content-length",
-      "content-range",
       "content-type",
       "etag",
       "last-modified",
