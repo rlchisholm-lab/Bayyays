@@ -11,8 +11,15 @@ Bayyays is a browser-based game project.
 
 ## Development
 
-The repository currently contains the game launcher and release assets. A local
-development command is not configured in this checkout.
+Run the local preview with Node.js 18 or newer:
+
+```sh
+node dev-server.js
+```
+
+The preview serves the checked-in page and proxies `/releases/` requests to
+`https://bayday.io`, where the game runtime and 3D world data are hosted. The
+game's backend remains the production Bayday service.
 
 ## Contributing
 
