@@ -8,6 +8,7 @@ if (loading && source && bar && estimate) {
   let previousRatio = 0;
   let previousChangeAt = startedAt;
   let progressRate = 0;
+  let timer = 0;
 
   function parseProgress(text) {
     const byteValues = [
@@ -81,6 +82,6 @@ if (loading && source && bar && estimate) {
   const observer = new MutationObserver(update);
   observer.observe(source, { childList: true, characterData: true, subtree: true });
   observer.observe(loading, { attributes: true, attributeFilter: ["class"] });
-  const timer = window.setInterval(update, 500);
+  timer = window.setInterval(update, 500);
   update();
 }
