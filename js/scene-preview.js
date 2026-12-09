@@ -60,6 +60,7 @@ let riggedCharacter = null;
 let mixer = null;
 let worldBounds = null;
 let loadSequence = 0;
+let characterSelectionSequence = 0;
 let frameHandle = 0;
 let previousFrameTime = 0;
 let slowFrames = 0;
@@ -335,26 +336,36 @@ async function loadAnimation(file) {
     disposeObject(fbx);
     throw new Error(`No animation clip was found in ${file}.`);
   }
-  const clip = adaptAnimation(sourceClip, animatedCharacter);
+  let clip;
+  try {
+    clip = adaptAnimation(sourceClip, animatedCharacter);
+  } finally {
+    disposeObject(fbx);
+  }
   clips.set(file, clip);
-  disposeObject(fbx);
   return clip;
 }
 
 async function selectCharacter() {
   const selection = characterSelect.value;
+  const requestId = ++characterSelectionSequence;
   animationSelect.disabled = selection !== "animated";
   if (activeCharacter) scene.remove(activeCharacter);
+  activeCharacter = null;
 
   if (selection === "rigged") {
-    activeCharacter = await loadRiggedCharacter();
-    scene.add(activeCharacter);
+    const character = await loadRiggedCharacter();
+    if (requestId !== characterSelectionSequence || characterSelect.value !== selection) return;
+    activeCharacter = character;
+    scene.add(character);
     setStatus("Rigged human ready", "This model is static; choose the animated character to play clips");
     return;
   }
 
-  activeCharacter = await loadAnimatedCharacter();
-  if (!scene.children.includes(activeCharacter)) scene.add(activeCharacter);
+  const character = await loadAnimatedCharacter();
+  if (requestId !== characterSelectionSequence || characterSelect.value !== selection) return;
+  activeCharacter = character;
+  if (!scene.children.includes(character)) scene.add(character);
   await selectAnimation();
 }
 
