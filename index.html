@@ -6,9 +6,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script id="browser-gestures">const cancelBrowserGesture=t=>{t.cancelable&&t.preventDefault()},gestureOptions={capture:!0,passive:!1};for(const t of["gesturestart","gesturechange","gestureend"])document.addEventListener(t,cancelBrowserGesture,gestureOptions);const isPinch=t=>t.touches.length>1||typeof t.scale=="number"&&t.scale!==1,tapDistance=(t,e)=>Math.hypot(t.clientX-e.x,t.clientY-e.y),editable=t=>t?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');let tapStart=null,lastTap=null;document.addEventListener("touchstart",t=>{if(isPinch(t)){tapStart=lastTap=null,cancelBrowserGesture(t);return}const e=t.touches[0];if(!e)return;const n=!editable(t.target)&&lastTap&&t.timeStamp-lastTap.time<=400&&tapDistance(e,lastTap)<=32,c=n&&t.cancelable&&!t.defaultPrevented;n&&cancelBrowserGesture(t),tapStart={x:e.clientX,y:e.clientY,id:e.identifier,time:t.timeStamp,blocked:c,repeat:n}},gestureOptions),document.addEventListener("touchmove",t=>{isPinch(t)?(tapStart=lastTap=null,cancelBrowserGesture(t)):tapStart&&t.touches[0]&&tapDistance(t.touches[0],tapStart)>12&&(tapStart=lastTap=null)},gestureOptions),document.addEventListener("touchend",t=>{const e=tapStart,n=t.changedTouches[0];if(tapStart=null,!e||!n||n.identifier!==e.id||t.touches.length||t.timeStamp-e.time>350||tapDistance(n,e)>12){lastTap=null;return}if(lastTap={x:n.clientX,y:n.clientY,time:t.timeStamp},!e.repeat)return;const c=t.defaultPrevented;cancelBrowserGesture(t);const a=t.target;if(c||!e.blocked&&!t.defaultPrevented||a?.closest?.("#touch, #game, #mapscreen canvas, #phone .pmap, [inert], :disabled"))return;(a?.closest?.('button, a[href], label, summary, [role="button"]')??a)?.click?.()},gestureOptions),document.addEventListener("touchcancel",()=>{tapStart=lastTap=null},gestureOptions),document.addEventListener("dblclick",cancelBrowserGesture,gestureOptions);for(const t of["contextmenu","selectstart","dragstart"])document.addEventListener(t,e=>{e.target.closest?.('input, textarea, [contenteditable="true"]')||cancelBrowserGesture(e)},gestureOptions);document.addEventListener("wheel",t=>{t.ctrlKey&&t.preventDefault()},{passive:!1});
 </script>
 <title>Bayday.io – Play a Free GTA-Style Game in Tel Aviv</title>
@@ -19,9 +18,10 @@
 <meta property="og:url" content="https://bayday.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bayday">
-<meta property="og:image" content="images/android-chrome-512x512.png">
+<meta property="og:image" content="https://bayday.io/images/android-chrome-512x512.png">
 <meta name="twitter:card" content="summary">
-<script id="game-schema" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://bayday.io/#game","name":"Bayday","alternateName":["Bayday.io","Bay Day"],"url":"https://bayday.io/","gamePlatform":"Web browser","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","image":"https://bayday.io/art/brand/android-chrome-512x512.png"},{"@type":"WebPage","url":"https://bayday.io/","name":"Bayday.io – Play a Free GTA-Style Game in Tel Aviv","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","about":{"@id":"https://bayday.io/#game"},"isPartOf":{"@id":"https://bayday.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Bayday","item":"https://bayday.io/"}]},{"@type":"WebSite","@id":"https://bayday.io/#website","name":"Bayday","alternateName":"Bayday.io","url":"https://bayday.io/"}]}</script>
+<meta name="twitter:image" content="https://bayday.io/images/android-chrome-512x512.png">
+<script id="game-schema" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://bayday.io/#game","name":"Bayday","alternateName":["Bayday.io","Bay Day"],"url":"https://bayday.io/","gamePlatform":"Web browser","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","image":"https://bayday.io/images/android-chrome-512x512.png"},{"@type":"WebPage","url":"https://bayday.io/","name":"Bayday.io – Play a Free GTA-Style Game in Tel Aviv","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","about":{"@id":"https://bayday.io/#game"},"isPartOf":{"@id":"https://bayday.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Bayday","item":"https://bayday.io/"}]},{"@type":"WebSite","@id":"https://bayday.io/#website","name":"Bayday","alternateName":"Bayday.io","url":"https://bayday.io/"}]}</script>
 <link rel="stylesheet" href="css/style.css">
 <style id="loading-first-paint">
 #loading-art { position: absolute; overflow: hidden; background: #000; --u: min(calc(100vw / 1672), calc(100vh / 941)); width: calc(var(--u) * 1672); height: calc(var(--u) * 941); left: calc((100vw - var(--u) * 1672) / 2); top: calc((100vh - var(--u) * 941) / 2); }
@@ -76,7 +76,6 @@ margin-top: 4px;
 #loading #loading-art .ls-spin { width: 20px; height: 20px; margin-top: 0; }
 }
 </style>
-<script></script>
 </head>
 <body>
 <canvas id="game"></canvas>

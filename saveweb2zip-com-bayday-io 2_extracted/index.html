@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head>
+  
+  <script src="js/release-config.js"></script>
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script id="browser-gestures">const cancelBrowserGesture=t=>{t.cancelable&&t.preventDefault()},gestureOptions={capture:!0,passive:!1};for(const t of["gesturestart","gesturechange","gestureend"])document.addEventListener(t,cancelBrowserGesture,gestureOptions);const isPinch=t=>t.touches.length>1||typeof t.scale=="number"&&t.scale!==1,tapDistance=(t,e)=>Math.hypot(t.clientX-e.x,t.clientY-e.y),editable=t=>t?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');let tapStart=null,lastTap=null;document.addEventListener("touchstart",t=>{if(isPinch(t)){tapStart=lastTap=null,cancelBrowserGesture(t);return}const e=t.touches[0];if(!e)return;const n=!editable(t.target)&&lastTap&&t.timeStamp-lastTap.time<=400&&tapDistance(e,lastTap)<=32,c=n&&t.cancelable&&!t.defaultPrevented;n&&cancelBrowserGesture(t),tapStart={x:e.clientX,y:e.clientY,id:e.identifier,time:t.timeStamp,blocked:c,repeat:n}},gestureOptions),document.addEventListener("touchmove",t=>{isPinch(t)?(tapStart=lastTap=null,cancelBrowserGesture(t)):tapStart&&t.touches[0]&&tapDistance(t.touches[0],tapStart)>12&&(tapStart=lastTap=null)},gestureOptions),document.addEventListener("touchend",t=>{const e=tapStart,n=t.changedTouches[0];if(tapStart=null,!e||!n||n.identifier!==e.id||t.touches.length||t.timeStamp-e.time>350||tapDistance(n,e)>12){lastTap=null;return}if(lastTap={x:n.clientX,y:n.clientY,time:t.timeStamp},!e.repeat)return;const c=t.defaultPrevented;cancelBrowserGesture(t);const a=t.target;if(c||!e.blocked&&!t.defaultPrevented||a?.closest?.("#touch, #game, #mapscreen canvas, #phone .pmap, [inert], :disabled"))return;(a?.closest?.('button, a[href], label, summary, [role="button"]')??a)?.click?.()},gestureOptions),document.addEventListener("touchcancel",()=>{tapStart=lastTap=null},gestureOptions),document.addEventListener("dblclick",cancelBrowserGesture,gestureOptions);for(const t of["contextmenu","selectstart","dragstart"])document.addEventListener(t,e=>{e.target.closest?.('input, textarea, [contenteditable="true"]')||cancelBrowserGesture(e)},gestureOptions);document.addEventListener("wheel",t=>{t.ctrlKey&&t.preventDefault()},{passive:!1});
+</script>
+<title>Bayday.io – Play a Free GTA-Style Game in Tel Aviv</title>
+<meta name="description" content="Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.">
+<link rel="canonical" href="https://bayday.io/">
+<meta property="og:title" content="Bayday.io – Play a Free GTA-Style Game in Tel Aviv">
+<meta property="og:description" content="Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.">
+<meta property="og:url" content="https://bayday.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bayday">
+<meta property="og:image" content="images/android-chrome-512x512.png">
+<meta name="twitter:card" content="summary">
+<script id="game-schema" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://bayday.io/#game","name":"Bayday","alternateName":["Bayday.io","Bay Day"],"url":"https://bayday.io/","gamePlatform":"Web browser","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","image":"https://bayday.io/art/brand/android-chrome-512x512.png"},{"@type":"WebPage","url":"https://bayday.io/","name":"Bayday.io – Play a Free GTA-Style Game in Tel Aviv","description":"Play Bayday free in your browser. Pull off a heist, steal a getaway car, and lose the cops in Tel Aviv. Take on missions solo or explore the city with friends.","about":{"@id":"https://bayday.io/#game"},"isPartOf":{"@id":"https://bayday.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Bayday","item":"https://bayday.io/"}]},{"@type":"WebSite","@id":"https://bayday.io/#website","name":"Bayday","alternateName":"Bayday.io","url":"https://bayday.io/"}]}</script>
+<link rel="stylesheet" href="css/style.css">
+<style id="loading-first-paint">
+#loading-art { position: absolute; overflow: hidden; background: #000; --u: min(calc(100vw / 1672), calc(100vh / 941)); width: calc(var(--u) * 1672); height: calc(var(--u) * 941); left: calc((100vw - var(--u) * 1672) / 2); top: calc((100vh - var(--u) * 941) / 2); }
+#loading, #loading * { -webkit-user-select: none; user-select: none; }
+#loading img { -webkit-user-drag: none; pointer-events: none; }
+#loading-art .ls-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 72% 70% at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,.35) 80%, rgba(0,0,0,.6) 100%); }
+#loading-art .ls-logo { position: absolute; left: 2.333%; top: 69.182%; width: 19.318%; height: 33.118%; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 10) rgba(0,0,0,.55)); }
+#loading-art .ls-busy { position: absolute; right: 4.545%; top: 95.324%; left: auto; bottom: auto; display: flex; align-items: flex-start; gap: calc(var(--u) * 24); color: #fff; text-align: right; }
+#loading-art .ls-busy > div > span { display: block; font: 700 calc(var(--u) * 14)/1 Arial, 'Helvetica Neue', Helvetica, sans-serif; letter-spacing: calc(var(--u) * 0.9); text-transform: uppercase; white-space: nowrap; }
+#loading-art .ls-busy > div > small { display: block; font: 400 calc(var(--u) * 11)/1 'Segoe UI', Arial, sans-serif; color: #8c8c8c; margin-top: calc(var(--u) * 6); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#loading-art .ls-spin { display: block; width: calc(var(--u) * 22); height: calc(var(--u) * 22); margin-top: calc(var(--u) * -3); flex: none; }
+#loading .ls-vol { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); z-index: 2; display: flex; flex-direction: column; align-items: center; }
+#loading .ls-vol-icon { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; cursor: pointer; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: .72; transition: opacity .2s ease, background-color .2s ease; outline: none; -webkit-tap-highlight-color: transparent; }
+#loading .ls-vol:hover .ls-vol-icon, #loading .ls-vol.open .ls-vol-icon, #loading .ls-vol:focus-within .ls-vol-icon { opacity: 1; background: rgba(255,255,255,.2); }
+#loading .ls-vol-icon svg { width: 18px; height: 18px; display: block; }
+#loading .ls-vol-icon .w1, #loading .ls-vol-icon .w2, #loading .ls-vol-icon .x { display: none; }
+#loading .ls-vol[data-level=low] .w1, #loading .ls-vol[data-level=high] .w1, #loading .ls-vol[data-level=high] .w2, #loading .ls-vol[data-level=muted] .x { display: inline; }
+#loading .ls-vol-pop { padding-top: 10px; opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: 50% 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+#loading .ls-vol-track { position: relative; width: 34px; height: 116px; border-radius: 17px; overflow: hidden; cursor: pointer; touch-action: none; outline: none; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+#loading .ls-vol-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: #fff; transform-origin: 50% 100%; transform: scaleY(var(--v, 0.5)); }
+@media (hover: none) and (pointer: coarse) { #loading .ls-vol { display: none; } }
+/* Keep the portrait status below the centered, width-fitted 1672 × 941 stage. */
+@media (orientation: portrait) {
+#loading #loading-art > .ls-busy {
+position: fixed;
+top: calc(50% + 28.14vw + clamp(16px, 4vw, 28px));
+right: max(16px, env(safe-area-inset-right));
+bottom: max(8px, env(safe-area-inset-bottom));
+left: max(16px, env(safe-area-inset-left));
+justify-content: center;
+align-items: flex-start;
+align-content: flex-start;
+flex-wrap: wrap;
+overflow-y: auto;
+text-align: left;
+gap: 10px;
+}
+#loading #loading-text,
+#loading #loading-assets {
+white-space: normal;
+overflow-wrap: anywhere;
+}
+#loading #loading-text {
+font: 700 14px/1.4 system-ui, sans-serif;
+letter-spacing: 0;
+text-transform: none;
+}
+#loading #loading-assets {
+font: 400 12px/1.3 system-ui, sans-serif;
+margin-top: 4px;
+}
+#loading #loading-art .ls-spin { width: 20px; height: 20px; margin-top: 0; }
+}
+</style>
+<script></script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="loading" role="status" aria-live="polite">
+<div id="graphics-help" role="alert" hidden="" style="position:absolute;z-index:5;bottom:8%;left:50%;transform:translateX(-50%);width:min(84vw,34rem);padding:1rem 1.25rem;border-radius:.35rem;background:#121518;color:white;text-align:left;font:1rem/1.45 system-ui,sans-serif">
+<strong>Bayday needs browser graphics to start.</strong>
+<div>Turn on hardware acceleration in your browser settings, restart the browser and open Bayday again. On a phone or tablet, try an updated browser.</div>
+</div>
+<div id="loading-art"><div class="ls-vignette"></div><img class="ls-logo" src="images/logo-256.webp" alt="Bayday" draggable="false" fetchpriority="high"><div class="ls-busy"><div><span id="loading-text"></span><small id="loading-assets"></small></div><img class="ls-spin" src="images/ring-resize.svg" width="24" height="24" alt="" aria-hidden="true"></div></div>
+<div class="ls-vol" data-level="high"><button type="button" class="ls-vol-icon" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.5 19V5L7.6 9.2H4z" fill="currentColor"></path><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="w1" d="M15.6 9.4a3.7 3.7 0 0 1 0 5.2"></path><path class="w2" d="M18.3 6.8a7.4 7.4 0 0 1 0 10.4"></path><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"></path></g></svg></button><div class="ls-vol-pop"><div class="ls-vol-track" role="slider" tabindex="0" aria-label="Music volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div class="ls-vol-fill"></div></div></div></div>
+</div>
+<script type="module" src="js/telemetry-entry.js"></script>
+<script type="module" src="js/static-shim.js"></script>
+<script type="module" src="js/bank-bootstrap.js"></script>
+<script defer="" src="js/policy.js"></script>
+<script defer="" src="js/launcher.js"></script>
+
+
+</body></html>
