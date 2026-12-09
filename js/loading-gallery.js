@@ -17,10 +17,15 @@ const DISPLAY_MS = 5000;
 const galleries = [];
 
 function loadImage(image, source) {
+  const picture = image.querySelector("img");
+  if (!picture) {
+    return Promise.reject(new Error("Loading-gallery slide is missing its image."));
+  }
+
   return new Promise((resolve, reject) => {
     const cleanup = () => {
-      image.removeEventListener("load", onLoad);
-      image.removeEventListener("error", onError);
+      picture.removeEventListener("load", onLoad);
+      picture.removeEventListener("error", onError);
     };
     const onLoad = () => {
       cleanup();
@@ -31,15 +36,16 @@ function loadImage(image, source) {
       reject(new Error(`Could not load loading-screen artwork: ${source}`));
     };
 
-    image.addEventListener("load", onLoad, { once: true });
-    image.addEventListener("error", onError, { once: true });
-    image.src = source;
-    if (image.complete && image.naturalWidth > 0) onLoad();
+    picture.addEventListener("load", onLoad, { once: true });
+    picture.addEventListener("error", onError, { once: true });
+    image.style.setProperty("--artwork-image", `url("${source}")`);
+    picture.src = source;
+    if (picture.complete && picture.naturalWidth > 0) onLoad();
   });
 }
 
 export function createLoadingGallery(container) {
-  const layers = [...container.querySelectorAll("img")];
+  const layers = [...container.querySelectorAll(".gallery-slide")];
   if (layers.length !== 2) {
     throw new Error("A loading gallery must have exactly two image layers.");
   }
