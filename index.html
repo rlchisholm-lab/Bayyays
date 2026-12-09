@@ -27,7 +27,8 @@
 #loading-art { position: absolute; overflow: hidden; background: #000; --u: min(calc(100vw / 1672), calc(100vh / 941)); width: calc(var(--u) * 1672); height: calc(var(--u) * 941); left: calc((100vw - var(--u) * 1672) / 2); top: calc((100vh - var(--u) * 941) / 2); }
 #loading, #loading * { -webkit-user-select: none; user-select: none; }
 #loading img { -webkit-user-drag: none; pointer-events: none; }
-#loading-art .ls-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 72% 70% at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,.35) 80%, rgba(0,0,0,.6) 100%); }
+#loading-art .ls-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#loading-art .ls-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.04) 38%, rgba(0,0,0,.4) 100%), radial-gradient(ellipse 72% 70% at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,.35) 80%, rgba(0,0,0,.6) 100%); }
 #loading-art .ls-logo { position: absolute; left: 2.333%; top: 69.182%; width: 19.318%; height: 33.118%; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 10) rgba(0,0,0,.55)); }
 #loading-art .ls-busy { position: absolute; right: 4.545%; top: 95.324%; left: auto; bottom: auto; display: flex; align-items: flex-start; gap: calc(var(--u) * 24); color: #fff; text-align: right; }
 #loading-art .ls-busy > div > span { display: block; font: 700 calc(var(--u) * 14)/1 Arial, 'Helvetica Neue', Helvetica, sans-serif; letter-spacing: calc(var(--u) * 0.9); text-transform: uppercase; white-space: nowrap; }
@@ -84,7 +85,7 @@ margin-top: 4px;
 <strong>Bayday needs browser graphics to start.</strong>
 <div>Turn on hardware acceleration in your browser settings, restart the browser and open Bayday again. On a phone or tablet, try an updated browser.</div>
 </div>
-<div id="loading-art"><div class="ls-vignette"></div><img class="ls-logo" src="images/logo-256.webp" alt="Bayday" draggable="false" fetchpriority="high"><div class="ls-busy"><div><span id="loading-text"></span><small id="loading-assets"></small></div><img class="ls-spin" src="images/ring-resize.svg" width="24" height="24" alt="" aria-hidden="true"></div></div>
+<div id="loading-art"><img class="ls-cover" src="images/loading-cover.jpeg" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="ls-vignette"></div><img class="ls-logo" src="images/logo-256.webp" alt="Bayday" draggable="false" fetchpriority="high"><div class="ls-busy"><div><span id="loading-text"></span><small id="loading-assets"></small></div><img class="ls-spin" src="images/ring-resize.svg" width="24" height="24" alt="" aria-hidden="true"></div></div>
 <div class="ls-vol" data-level="high"><button type="button" class="ls-vol-icon" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.5 19V5L7.6 9.2H4z" fill="currentColor"></path><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="w1" d="M15.6 9.4a3.7 3.7 0 0 1 0 5.2"></path><path class="w2" d="M18.3 6.8a7.4 7.4 0 0 1 0 10.4"></path><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"></path></g></svg></button><div class="ls-vol-pop"><div class="ls-vol-track" role="slider" tabindex="0" aria-label="Music volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div class="ls-vol-fill"></div></div></div></div>
 </div>
 <script type="module" src="js/telemetry-entry.js"></script>
