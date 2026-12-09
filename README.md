@@ -21,6 +21,19 @@ The preview serves the checked-in page and proxies `/releases/` requests to
 `https://bayday.io`, where the game runtime and 3D world data are hosted. The
 game's backend remains the production Bayday service.
 
+## Local 3D asset preview
+
+Install the JavaScript dependency once with `npm install`, start the local
+server with `node dev-server.js`, then open `/scene-preview.html`. The preview
+streams the city first, then loads an animated character; the rigged human and
+additional animations load only when selected. Drag to orbit, scroll to zoom,
+and right-drag to pan. Scene geometry is batched and render resolution is
+reduced automatically if frame times stay high.
+
+Asset credits and license links are shown in the preview. The included city
+scene and rigged human are CC BY 4.0 assets; the City People Commons animation
+pack is credited to Denys Almaral and is also CC BY 4.0.
+
 ## Contributing
 
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) when participating in
