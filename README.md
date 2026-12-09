@@ -26,9 +26,15 @@ game's backend remains the production Bayday service.
 Install the JavaScript dependency once with `npm install`, start the local
 server with `node dev-server.js`, then open `/scene-preview.html`. The preview
 streams the city first, then loads an animated character; the rigged human and
-additional animations load only when selected. Drag to orbit, scroll to zoom,
-and right-drag to pan. Scene geometry is batched and render resolution is
-reduced automatically if frame times stay high.
+additional animations load only when selected. It shows combined download
+progress and an estimated time remaining, and cycles through the supplied
+loading artwork every five seconds with a crossfade.
+
+Drag to orbit, scroll to zoom, and right-drag to pan. Move with WASD or the
+arrow keys, use Shift to run, or use the on-screen joystick on touch devices.
+Gamepads use the left stick to move, right stick to look, and the south/A button
+to run. Scene geometry is batched and render resolution is reduced
+automatically if frame times stay high.
 
 Asset credits and license links are shown in the preview. The included city
 scene and rigged human are CC BY 4.0 assets; the City People Commons animation

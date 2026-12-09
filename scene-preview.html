@@ -19,6 +19,10 @@
   <body>
     <main class="preview">
       <canvas id="scene" aria-label="Interactive 3D city preview"></canvas>
+      <div class="loading-gallery scene-loading-gallery" data-loading-gallery aria-hidden="true">
+        <img alt="">
+        <img alt="">
+      </div>
       <header class="topbar">
         <a class="back-link" href="/">Bayday</a>
         <span class="topbar-title">3D world preview</span>
@@ -26,6 +30,11 @@
       <aside class="panel" aria-label="Scene controls">
         <h1>San Francisco</h1>
         <p class="intro">Streaming local 3D assets</p>
+
+        <div class="view-actions">
+          <button id="focus-character" type="button">Focus character</button>
+          <button id="frame-city" type="button">View whole city</button>
+        </div>
 
         <label for="character">Character model</label>
         <select id="character" disabled>
@@ -52,12 +61,13 @@
             <span id="status" role="status" aria-live="polite">Preparing renderer…</span>
             <span id="percent"></span>
           </div>
+          <p id="eta" class="eta">Estimated ready: calculating…</p>
           <progress id="progress" max="1" value="0"></progress>
           <p id="detail" class="detail">Waiting for the city scene</p>
         </section>
 
         <p id="performance" class="performance">Optimizing scene geometry…</p>
-        <p class="controls-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</p>
+        <p id="input-status" class="controls-hint">WASD / arrows · Touch stick · Gamepad left stick</p>
 
         <details class="credits">
           <summary>Asset credits</summary>
@@ -68,6 +78,13 @@
           </ul>
         </details>
       </aside>
+      <div id="touch-controls" class="touch-controls" aria-label="Touch movement controls">
+        <div id="move-pad" class="move-pad" role="group" aria-label="Move character">
+          <span class="move-pad-label">MOVE</span>
+          <span id="move-knob" class="move-knob"></span>
+        </div>
+        <button id="run-toggle" class="run-toggle" type="button" aria-pressed="false">Run</button>
+      </div>
       <div id="error" class="error" role="alert" hidden></div>
     </main>
   </body>
