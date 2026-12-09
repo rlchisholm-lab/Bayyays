@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#111820">
-    <title>Bayday 3D World Preview</title>
+    <title>Bayday City — Open World</title>
     <link rel="stylesheet" href="css/scene-preview.css">
     <script type="importmap">
       {
@@ -19,17 +19,47 @@
   <body>
     <main class="preview">
       <canvas id="scene" aria-label="Interactive 3D city preview"></canvas>
+      <div class="crosshair" aria-hidden="true"></div>
       <div class="loading-gallery scene-loading-gallery" data-loading-gallery aria-hidden="true">
         <div class="gallery-slide"><img alt=""></div>
         <div class="gallery-slide"><img alt=""></div>
       </div>
       <header class="topbar">
         <a class="back-link" href="/">Bayday</a>
-        <span class="topbar-title">3D world preview</span>
+        <span class="topbar-title">BAYDAY CITY · OPEN WORLD</span>
       </header>
-      <aside class="panel" aria-label="Scene controls">
-        <h1>San Francisco</h1>
-        <p class="intro">Streaming local 3D assets</p>
+      <section class="game-hud" aria-label="Player status">
+        <div class="hud-card player-card">
+          <div class="hud-heading">
+            <strong>BAYDAY</strong>
+            <span>FREE ROAM</span>
+          </div>
+          <div class="hud-stat-label">
+            <span>HEALTH</span>
+            <span id="health-value">100</span>
+          </div>
+          <progress id="health-bar" max="100" value="100" aria-label="Player health"></progress>
+          <div class="hud-stat-row">
+            <strong id="cash-value">$0</strong>
+            <span id="vehicle-speed">ON FOOT</span>
+          </div>
+          <div class="wanted-row">
+            <span>WANTED</span>
+            <span id="wanted-stars" aria-label="No wanted level">☆☆☆☆☆</span>
+          </div>
+          <p id="target-status" class="hud-targets">Tag targets: 0 / 3</p>
+        </div>
+        <div class="hud-card mission-card">
+          <span class="hud-eyebrow">ACTIVE JOB · LATE DELIVERY</span>
+          <p id="mission-status" role="status">Get to the blue car to start the delivery.</p>
+        </div>
+      </section>
+      <canvas id="minimap" class="minimap" width="180" height="180" aria-label="Nearby city map"></canvas>
+      <details id="game-menu" class="panel" open aria-label="Game menu and settings">
+        <summary class="menu-summary">Menu · Settings</summary>
+        <div class="menu-content">
+        <h1>City Menu</h1>
+        <p class="intro">Local open-world playtest · San Francisco</p>
 
         <section class="stream-status" aria-label="Asset loading status">
           <div class="status-heading">
@@ -39,6 +69,16 @@
           <p id="eta" class="eta">Estimated ready: calculating…</p>
           <progress id="progress" max="1" value="0" aria-label="Asset loading progress"></progress>
           <p id="detail" class="detail">Waiting for the city scene</p>
+        </section>
+
+        <section class="gameplay-panel" aria-label="Gameplay prototype">
+          <h2>Late Delivery</h2>
+          <p>Get in the blue car, then drive through all three checkpoints.</p>
+          <div class="game-actions">
+            <button id="interact-action" type="button">Enter vehicle (E)</button>
+            <button id="fire-action" type="button">Tag target (F)</button>
+          </div>
+          <p class="controls-hint">WASD / arrows move or drive · E enter/exit · F tag target</p>
         </section>
 
         <div class="view-actions">
@@ -64,10 +104,20 @@
           <option value="male_phoneTalking_180f.FBX">Talk on phone</option>
           <option value="male_flossing_48f.FBX">Dance</option>
           <option value="male_riverdance_60f.FBX">Riverdance</option>
+          <option value="female_idle1_150f.FBX">Female idle</option>
+          <option value="female_idle2_190f.FBX">Female idle 2</option>
+          <option value="female_BasicWalk_30f.FBX">Female walk</option>
+          <option value="female_slowWalk_40f.FBX">Female slow walk</option>
+          <option value="female_jogging_30f.FBX">Female jog</option>
+          <option value="female_running_20f.FBX">Female run</option>
+          <option value="female_phoneWalking_40f.FBX">Female walk with phone</option>
+          <option value="female_flossing_48f.FBX">Female dance</option>
+          <option value="ani_dance_afro_56f.fbx">Afro dance</option>
+          <option value="ani_hype_100f.FBX">Hype dance</option>
         </select>
 
         <p id="performance" class="performance">Optimizing scene geometry…</p>
-        <p id="input-status" class="controls-hint">WASD / arrows · Touch stick · Gamepad left stick</p>
+        <p id="input-status" class="controls-hint">WASD / arrows · E enter/exit · F pulse · Touch controls · Gamepad sticks</p>
 
         <details class="credits">
           <summary>Asset credits</summary>
@@ -77,13 +127,18 @@
             <li><a href="https://denysalmaral.com/2019/07/free-animation-pack-city-people-common-moves-wip.html" target="_blank" rel="noreferrer">City People Commons animations</a> by Denys Almaral, CC BY 4.0</li>
           </ul>
         </details>
-      </aside>
+        </div>
+      </details>
       <div id="touch-controls" class="touch-controls" aria-label="Touch movement controls">
         <div id="move-pad" class="move-pad" role="group" aria-label="Move character">
           <span class="move-pad-label">MOVE</span>
           <span id="move-knob" class="move-knob"></span>
         </div>
         <button id="run-toggle" class="run-toggle" type="button" aria-pressed="false">Run</button>
+      </div>
+      <div id="touch-actions" class="touch-actions" aria-label="Touch gameplay actions">
+        <button id="touch-interact" type="button">Enter</button>
+        <button id="touch-fire" type="button">Tag</button>
       </div>
       <div id="error" class="error" role="alert" hidden></div>
     </main>

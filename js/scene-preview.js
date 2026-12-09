@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { stopLoadingGalleries } from "./loading-gallery.js";
 
 const MAP_URL =
-  "models-animations/car_driving_simulator_sf_-_san_francisco.glb";
+  "models-animations/car_driving_simulator_sf_-_san_francisco_2x.glb";
 const RIGGED_URL =
   "models-animations/rigged_t-pose_human_male_w_50_face_blendshapes.glb";
 const ANIMATION_ROOT = "models-animations/fbx/";
@@ -28,6 +28,12 @@ const inputStatusElement = document.querySelector("#input-status");
 const movePad = document.querySelector("#move-pad");
 const moveKnob = document.querySelector("#move-knob");
 const runToggleButton = document.querySelector("#run-toggle");
+const missionStatusElement = document.querySelector("#mission-status");
+const targetStatusElement = document.querySelector("#target-status");
+const interactActionButton = document.querySelector("#interact-action");
+const fireActionButton = document.querySelector("#fire-action");
+const touchInteractButton = document.querySelector("#touch-interact");
+const touchFireButton = document.querySelector("#touch-fire");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9abed2);
@@ -63,6 +69,12 @@ scene.add(keyLight);
 const gltfLoader = new GLTFLoader();
 const fbxLoader = new FBXLoader();
 const clips = new Map();
+const collisionGrid = new Map();
+const missionMarkers = [];
+const pulseTargets = new Set();
+const pulseRaycaster = new THREE.Raycaster();
+const pulseScreenCenter = new THREE.Vector2(0, 0);
+const COLLISION_CELL_SIZE = 32;
 const startupAssetUrls = [
   MAP_URL,
   `${ANIMATION_ROOT}male_idle1_200f.FBX`,
@@ -80,8 +92,15 @@ let locomotionMode = "idle";
 let activeCharacter = null;
 let animatedCharacter = null;
 let riggedCharacter = null;
+let vehicle = null;
+let drivingVehicle = false;
 let mixer = null;
 let worldBounds = null;
+let missionIndex = 0;
+let pulseHits = 0;
+let previousGamepadInteract = false;
+let previousGamepadFire = false;
+let lastPulseAt = 0;
 let loadSequence = 0;
 let characterSelectionSequence = 0;
 let frameHandle = 0;
@@ -332,13 +351,7 @@ function fitCamera(bounds) {
 
 function focusCharacter() {
   if (!activeCharacter) return;
-  const bounds = new THREE.Box3().setFromObject(activeCharacter);
-  const target = bounds.getCenter(new THREE.Vector3());
-  const direction = new THREE.Vector3(1, 0.62, 1).normalize();
-  camera.position.copy(target).addScaledVector(direction, 42);
-  controls.target.copy(target);
-  controls.minDistance = 1;
-  controls.update();
+  focusCurrentActor();
 }
 
 function setCharacterTransform(character) {
@@ -357,6 +370,334 @@ function setCharacterTransform(character) {
   character.position.y += CHARACTER_SPAWN.y - scaledBounds.min.y;
   character.position.z += CHARACTER_SPAWN.z - modelCenter.z;
   character.updateMatrixWorld(true);
+}
+
+function collisionCell(x, z) {
+  return `${Math.floor(x / COLLISION_CELL_SIZE)}:${Math.floor(z / COLLISION_CELL_SIZE)}`;
+}
+
+function indexWorldColliders(root) {
+  root.updateMatrixWorld(true);
+  let colliderCount = 0;
+
+  root.traverse((node) => {
+    if (!node.isMesh || node.isSkinnedMesh || !node.geometry.attributes.position) return;
+    if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+    const bounds = node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld);
+    const size = bounds.getSize(new THREE.Vector3());
+    if (
+      size.y < 1.2 ||
+      size.x > 50 ||
+      size.z > 50 ||
+      (size.x < 0.5 && size.z < 0.5) ||
+      bounds.max.y < CHARACTER_SPAWN.y + 0.2 ||
+      bounds.min.y > CHARACTER_SPAWN.y + 2
+    ) {
+      return;
+    }
+
+    const minCellX = Math.floor(bounds.min.x / COLLISION_CELL_SIZE);
+    const maxCellX = Math.floor(bounds.max.x / COLLISION_CELL_SIZE);
+    const minCellZ = Math.floor(bounds.min.z / COLLISION_CELL_SIZE);
+    const maxCellZ = Math.floor(bounds.max.z / COLLISION_CELL_SIZE);
+    if ((maxCellX - minCellX + 1) * (maxCellZ - minCellZ + 1) > 32) return;
+
+    const collider = {
+      minX: bounds.min.x,
+      maxX: bounds.max.x,
+      minY: bounds.min.y,
+      maxY: bounds.max.y,
+      minZ: bounds.min.z,
+      maxZ: bounds.max.z,
+    };
+    for (let cellX = minCellX; cellX <= maxCellX; cellX += 1) {
+      for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ += 1) {
+        const key = collisionCell(
+          (cellX + 0.5) * COLLISION_CELL_SIZE,
+          (cellZ + 0.5) * COLLISION_CELL_SIZE,
+        );
+        const entries = collisionGrid.get(key) || [];
+        entries.push(collider);
+        collisionGrid.set(key, entries);
+      }
+    }
+    colliderCount += 1;
+  });
+  return colliderCount;
+}
+
+function isPositionBlocked(x, z, y, radius) {
+  if (
+    worldBounds &&
+    (x - radius < worldBounds.min.x ||
+      x + radius > worldBounds.max.x ||
+      z - radius < worldBounds.min.z ||
+      z + radius > worldBounds.max.z)
+  ) {
+    return true;
+  }
+
+  const firstCellX = Math.floor((x - radius) / COLLISION_CELL_SIZE);
+  const lastCellX = Math.floor((x + radius) / COLLISION_CELL_SIZE);
+  const firstCellZ = Math.floor((z - radius) / COLLISION_CELL_SIZE);
+  const lastCellZ = Math.floor((z + radius) / COLLISION_CELL_SIZE);
+  const candidates = new Set();
+  for (let cellX = firstCellX; cellX <= lastCellX; cellX += 1) {
+    for (let cellZ = firstCellZ; cellZ <= lastCellZ; cellZ += 1) {
+      const entries = collisionGrid.get(
+        collisionCell(
+          (cellX + 0.5) * COLLISION_CELL_SIZE,
+          (cellZ + 0.5) * COLLISION_CELL_SIZE,
+        ),
+      );
+      if (entries) for (const entry of entries) candidates.add(entry);
+    }
+  }
+
+  for (const collider of candidates) {
+    if (y + 1.6 < collider.minY || y + 0.25 > collider.maxY) continue;
+    const closestX = THREE.MathUtils.clamp(x, collider.minX, collider.maxX);
+    const closestZ = THREE.MathUtils.clamp(z, collider.minZ, collider.maxZ);
+    if ((x - closestX) ** 2 + (z - closestZ) ** 2 < radius ** 2) return true;
+  }
+  return false;
+}
+
+function moveWithCollision(position, deltaX, deltaZ, y, radius) {
+  let moved = false;
+  const nextX = position.x + deltaX;
+  if (!isPositionBlocked(nextX, position.z, y, radius)) {
+    position.x = nextX;
+    moved ||= Math.abs(deltaX) > 0;
+  }
+  const nextZ = position.z + deltaZ;
+  if (!isPositionBlocked(position.x, nextZ, y, radius)) {
+    position.z = nextZ;
+    moved ||= Math.abs(deltaZ) > 0;
+  }
+  return moved;
+}
+
+function createVehicle() {
+  const car = new THREE.Group();
+  car.name = "playtest-car";
+  const paint = new THREE.MeshStandardMaterial({
+    color: 0x1678a5,
+    metalness: 0.35,
+    roughness: 0.34,
+  });
+  const dark = new THREE.MeshStandardMaterial({
+    color: 0x17232b,
+    metalness: 0.15,
+    roughness: 0.22,
+  });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x17191b, roughness: 0.92 });
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0x83c9de,
+    metalness: 0.1,
+    roughness: 0.18,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.72, 4.1), paint);
+  body.position.y = 0.78;
+  car.add(body);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.78, 2.05), glass);
+  cabin.position.set(0, 1.47, -0.05);
+  car.add(cabin);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 0.18), dark);
+  bumper.position.set(0, 0.56, 2.04);
+  car.add(bumper);
+
+  for (const x of [-1.12, 1.12]) {
+    for (const z of [-1.35, 1.35]) {
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.28, 12),
+        rubber,
+      );
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, 0.43, z);
+      car.add(wheel);
+    }
+  }
+  car.position.set(CHARACTER_SPAWN.x + 7, CHARACTER_SPAWN.y, CHARACTER_SPAWN.z);
+  scene.add(car);
+  return car;
+}
+
+function createMissionMarkers() {
+  const offsets = [
+    new THREE.Vector3(0, 0, -22),
+    new THREE.Vector3(24, 0, -45),
+    new THREE.Vector3(-15, 0, -72),
+  ];
+  for (const [index, offset] of offsets.entries()) {
+    const marker = new THREE.Group();
+    marker.name = `mission-marker-${index + 1}`;
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.65, 0.16, 8, 28),
+      new THREE.MeshStandardMaterial({
+        color: 0xffc857,
+        emissive: 0xf18a12,
+        emissiveIntensity: 1.5,
+        roughness: 0.35,
+      }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 1.25;
+    marker.add(ring);
+    const beacon = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.42, 3.2, 8, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0xffd26e,
+        transparent: true,
+        opacity: 0.25,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    beacon.position.y = 2.1;
+    marker.add(beacon);
+    marker.position.set(
+      CHARACTER_SPAWN.x + offset.x,
+      CHARACTER_SPAWN.y,
+      CHARACTER_SPAWN.z + offset.z,
+    );
+    scene.add(marker);
+    missionMarkers.push(marker);
+  }
+  updateMissionStatus();
+}
+
+function createPulseTargets() {
+  const positions = [
+    new THREE.Vector3(-12, 0, -16),
+    new THREE.Vector3(-20, 0, -24),
+    new THREE.Vector3(-4, 0, -32),
+  ];
+  for (const [index, offset] of positions.entries()) {
+    const target = new THREE.Group();
+    target.name = `pulse-target-${index + 1}`;
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xff6b5c,
+      emissive: 0xa62215,
+      emissiveIntensity: 0.8,
+      roughness: 0.55,
+    });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 1.25, 10), material);
+    body.position.y = 0.85;
+    target.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8), material);
+    head.position.y = 1.75;
+    target.add(head);
+    target.position.set(
+      CHARACTER_SPAWN.x + offset.x,
+      CHARACTER_SPAWN.y,
+      CHARACTER_SPAWN.z + offset.z,
+    );
+    target.traverse((node) => {
+      if (node.isMesh) node.userData.pulseTarget = target;
+    });
+    scene.add(target);
+    pulseTargets.add(target);
+  }
+  updateTargetStatus();
+}
+
+function updateMissionStatus() {
+  missionStatusElement.textContent =
+    missionIndex >= missionMarkers.length
+      ? "Mission complete! Free roam is still active."
+      : `Mission: reach marker ${missionIndex + 1} / ${missionMarkers.length}`;
+  missionMarkers.forEach((marker, index) => {
+    marker.visible = index >= missionIndex;
+  });
+}
+
+function updateTargetStatus() {
+  targetStatusElement.textContent = `Pulse targets: ${pulseHits} / 3`;
+}
+
+function currentActor() {
+  return drivingVehicle ? vehicle : activeCharacter;
+}
+
+function updateInteractLabel() {
+  interactActionButton.textContent = drivingVehicle
+    ? "Exit vehicle (E)"
+    : "Enter vehicle (E)";
+  touchInteractButton.textContent = drivingVehicle ? "Exit" : "Enter";
+}
+
+function focusCurrentActor() {
+  const actor = currentActor();
+  if (!actor) return;
+  const target = actor.position.clone();
+  target.y += drivingVehicle ? 1.2 : 1;
+  const direction = new THREE.Vector3(1, 0.58, 1).normalize();
+  camera.position.copy(target).addScaledVector(direction, drivingVehicle ? 34 : 24);
+  controls.target.copy(target);
+  controls.minDistance = 1;
+  controls.update();
+}
+
+function interactWithWorld() {
+  if (!vehicle || !activeCharacter) return;
+  if (drivingVehicle) {
+    drivingVehicle = false;
+    characterSelect.disabled = false;
+    animationSelect.disabled = characterSelect.value !== "animated";
+    activeCharacter.position.copy(vehicle.position);
+    activeCharacter.position.x += 3;
+    activeCharacter.visible = true;
+    focusCurrentActor();
+    setStatus("Exited vehicle", "Walk to the car and press E to drive again");
+    updateInteractLabel();
+    return;
+  }
+
+  if (activeCharacter.position.distanceTo(vehicle.position) > 10) {
+    setStatus("Vehicle is nearby", "Move closer to the blue car and press E");
+    return;
+  }
+  drivingVehicle = true;
+  characterSelect.disabled = true;
+  animationSelect.disabled = true;
+  activeCharacter.visible = false;
+  focusCurrentActor();
+  setStatus("Driving", "WASD / arrows steer and accelerate · E exits");
+  updateInteractLabel();
+}
+
+function firePulse() {
+  const now = performance.now();
+  if (now - lastPulseAt < 250 || pulseTargets.size === 0) return;
+  lastPulseAt = now;
+  pulseRaycaster.setFromCamera(pulseScreenCenter, camera);
+  const hits = pulseRaycaster.intersectObjects([...pulseTargets], true);
+  const target = hits[0]?.object.userData.pulseTarget;
+  if (!target) {
+    setStatus("Pulse fired", "Aim at a glowing target and press F");
+    return;
+  }
+  pulseTargets.delete(target);
+  scene.remove(target);
+  disposeObject(target);
+  pulseHits += 1;
+  updateTargetStatus();
+  setStatus("Target hit", pulseTargets.size ? "Find the remaining glowing targets" : "Target practice complete");
+}
+
+function updateMission(delta) {
+  const actor = currentActor();
+  for (const marker of missionMarkers) {
+    marker.rotation.y += delta * 0.65;
+  }
+  const marker = missionMarkers[missionIndex];
+  if (actor && marker && actor.position.distanceTo(marker.position) < 3.5) {
+    missionIndex += 1;
+    updateMissionStatus();
+  }
 }
 
 function disposeObject(object) {
@@ -394,28 +735,39 @@ function adaptAnimation(clip, character) {
 async function loadCity() {
   const gltf = await loadAsset(gltfLoader, MAP_URL, "city");
   const city = gltf.scene;
+  const colliderCount = indexWorldColliders(city);
   const { batches, meshCount, batchCount } = batchStaticMeshes(city);
   scene.add(city, batches);
   worldBounds = new THREE.Box3().setFromObject(city);
   worldBounds.union(new THREE.Box3().setFromObject(batches));
   if (worldBounds.isEmpty()) throw new Error("The city asset contains no renderable geometry.");
+  vehicle = createVehicle();
+  createMissionMarkers();
+  createPulseTargets();
+  updateInteractLabel();
   fitCamera(worldBounds);
   performanceElement.textContent =
-    `Optimized ${meshCount.toLocaleString()} city meshes into ${batchCount.toLocaleString()} material batches.`;
+    `Optimized ${meshCount.toLocaleString()} city meshes into ${batchCount.toLocaleString()} batches; ${colliderCount.toLocaleString()} world collision objects indexed.`;
 }
 
-async function loadAnimatedCharacter() {
-  if (animatedCharacter) return animatedCharacter;
+async function loadAnimatedCharacter(file = animationSelect.value) {
+  const desiredGender = file.toLowerCase().startsWith("female_") ? "female" : "male";
+  if (animatedCharacter?.userData.gender === desiredGender) return animatedCharacter;
 
-  const file = animationSelect.value;
   const fbx = await loadAsset(fbxLoader, `${ANIMATION_ROOT}${file}`, "animated character");
   const sourceClip = fbx.animations[0];
   if (!sourceClip) throw new Error(`The character asset has no animation clip: ${file}`);
   const clip = adaptAnimation(sourceClip, fbx);
 
+  if (file !== animationSelect.value && characterSelect.value === "animated") {
+    disposeObject(fbx);
+    return loadAnimatedCharacter(animationSelect.value);
+  }
+  if (animatedCharacter) scene.remove(animatedCharacter);
   clips.set(file, clip);
   setCharacterTransform(fbx);
-  fbx.name = "animated-city-person";
+  fbx.name = `animated-city-person-${desiredGender}`;
+  fbx.userData.gender = desiredGender;
   animatedCharacter = fbx;
   mixer = new THREE.AnimationMixer(animatedCharacter);
   scene.add(animatedCharacter);
@@ -483,6 +835,14 @@ async function selectAnimation() {
   if (!mixer || characterSelect.value !== "animated") return;
   const file = animationSelect.value;
   try {
+    const desiredGender = file.toLowerCase().startsWith("female_") ? "female" : "male";
+    if (animatedCharacter?.userData.gender !== desiredGender) {
+      await loadAnimatedCharacter(file);
+      if (characterSelect.value !== "animated" || animationSelect.value !== file) return;
+      activeCharacter = animatedCharacter;
+      setStatus("Character model ready", `${desiredGender} model · ${clips.get(file)?.tracks.length || 0} animated bone tracks`);
+      return;
+    }
     const clip = await loadAnimation(file);
     if (characterSelect.value !== "animated" || animationSelect.value !== file) return;
     mixer.stopAllAction();
@@ -532,13 +892,25 @@ function deadZone(value) {
 function readGamepad() {
   const gamepads = navigator.getGamepads?.() || [];
   const gamepad = Array.from(gamepads).find((candidate) => candidate?.connected);
-  if (!gamepad) return { side: 0, forward: 0, lookX: 0, lookY: 0, run: false };
+  if (!gamepad) {
+    return {
+      side: 0,
+      forward: 0,
+      lookX: 0,
+      lookY: 0,
+      run: false,
+      interact: false,
+      fire: false,
+    };
+  }
   return {
     side: deadZone(gamepad.axes[0] || 0),
     forward: -deadZone(gamepad.axes[1] || 0),
     lookX: deadZone(gamepad.axes[2] || 0),
     lookY: deadZone(gamepad.axes[3] || 0),
     run: Boolean(gamepad.buttons[0]?.pressed),
+    interact: Boolean(gamepad.buttons[2]?.pressed),
+    fire: Boolean(gamepad.buttons[7]?.pressed),
   };
 }
 
@@ -557,14 +929,15 @@ function rotateCameraWithController(x, y, delta) {
 }
 
 function updateLocomotion(moving, running) {
-  if (activeCharacter !== animatedCharacter) return;
+  if (drivingVehicle || activeCharacter !== animatedCharacter) return;
   const nextMode = moving ? (running ? "run" : "walk") : "idle";
   if (nextMode === locomotionMode) return;
   locomotionMode = nextMode;
+  const gender = animatedCharacter?.userData.gender === "female" ? "female" : "male";
   const clipsByMode = {
-    idle: "male_idle1_200f.FBX",
-    walk: "male_BasicWalk_30f.FBX",
-    run: "male_running_20f.FBX",
+    idle: gender === "female" ? "female_idle1_150f.FBX" : "male_idle1_200f.FBX",
+    walk: gender === "female" ? "female_BasicWalk_30f.FBX" : "male_BasicWalk_30f.FBX",
+    run: gender === "female" ? "female_running_20f.FBX" : "male_running_20f.FBX",
   };
   animationSelect.value = clipsByMode[nextMode];
   void selectAnimation();
@@ -573,6 +946,10 @@ function updateLocomotion(moving, running) {
 function updateMovement(delta) {
   const controller = readGamepad();
   rotateCameraWithController(controller.lookX, controller.lookY, delta);
+  if (controller.interact && !previousGamepadInteract) interactWithWorld();
+  if (controller.fire && !previousGamepadFire) firePulse();
+  previousGamepadInteract = controller.interact;
+  previousGamepadFire = controller.fire;
 
   const keySide =
     Number(pressedKeys.has("d") || pressedKeys.has("arrowright")) -
@@ -588,28 +965,54 @@ function updateMovement(delta) {
     forward /= magnitude;
   }
 
-  const moving = magnitude > 0.08 && Boolean(activeCharacter);
-  const running =
-    runToggle || pressedKeys.has("shift") || controller.run;
+  const actor = currentActor();
+  const moving = magnitude > 0.08 && Boolean(actor);
+  const running = !drivingVehicle && (runToggle || pressedKeys.has("shift") || controller.run);
   if (moving && delta > 0) {
-    if (camera.position.distanceTo(controls.target) > 160) focusCharacter();
-
-    const direction = controls.target.clone().sub(camera.position);
-    direction.y = 0;
-    if (direction.lengthSq() < 0.001) direction.set(0, 0, -1);
-    direction.normalize();
-    const right = direction.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-    const movement = direction.multiplyScalar(forward).addScaledVector(right, side);
-    if (movement.lengthSq() > 0.001) {
-      movement.normalize();
-      const step = movement.multiplyScalar((running ? 10 : 4.5) * delta);
-      activeCharacter.position.add(step);
-      camera.position.add(step);
-      controls.target.add(step);
-      activeCharacter.rotation.y = Math.atan2(movement.x, movement.z);
+    if (camera.position.distanceTo(controls.target) > 160) focusCurrentActor();
+    if (drivingVehicle) {
+      const directionSign = forward < 0 ? -1 : 1;
+      vehicle.rotation.y += side * delta * (1.3 + Math.abs(forward) * 1.5) * directionSign;
+      const speed = forward * 12;
+      const stepX = Math.sin(vehicle.rotation.y) * speed * delta;
+      const stepZ = Math.cos(vehicle.rotation.y) * speed * delta;
+      const oldX = vehicle.position.x;
+      const oldZ = vehicle.position.z;
+      moveWithCollision(vehicle.position, stepX, stepZ, vehicle.position.y, 2.1);
+      const movedX = vehicle.position.x - oldX;
+      const movedZ = vehicle.position.z - oldZ;
+      camera.position.x += movedX;
+      camera.position.z += movedZ;
+      controls.target.set(vehicle.position.x, vehicle.position.y + 1.2, vehicle.position.z);
+    } else {
+      const direction = controls.target.clone().sub(camera.position);
+      direction.y = 0;
+      if (direction.lengthSq() < 0.001) direction.set(0, 0, -1);
+      direction.normalize();
+      const right = direction.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+      const movement = direction.multiplyScalar(forward).addScaledVector(right, side);
+      if (movement.lengthSq() > 0.001) {
+        movement.normalize();
+        const step = movement.multiplyScalar((running ? 10 : 4.5) * delta);
+        const oldPosition = activeCharacter.position.clone();
+        moveWithCollision(
+          activeCharacter.position,
+          step.x,
+          step.z,
+          activeCharacter.position.y,
+          0.42,
+        );
+        const actualStep = activeCharacter.position.clone().sub(oldPosition);
+        camera.position.add(actualStep);
+        controls.target.add(actualStep);
+        if (actualStep.lengthSq() > 0.0001) {
+          activeCharacter.rotation.y = Math.atan2(movement.x, movement.z);
+        }
+      }
     }
   }
-  updateLocomotion(moving, running);
+  updateLocomotion(moving && !drivingVehicle, running);
+  updateMission(delta);
 }
 
 function updateTouchMovement(event) {
@@ -674,6 +1077,14 @@ frameCityButton.addEventListener("click", () => {
 });
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  if (["e", "f"].includes(key) && !isEditableTarget(event.target)) {
+    event.preventDefault();
+    if (!event.repeat) {
+      if (key === "e") interactWithWorld();
+      else firePulse();
+    }
+    return;
+  }
   if (
     !["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(key) ||
     isEditableTarget(event.target)
@@ -715,13 +1126,17 @@ runToggleButton.addEventListener("click", () => {
   runToggle = !runToggle;
   runToggleButton.setAttribute("aria-pressed", String(runToggle));
 });
+interactActionButton.addEventListener("click", interactWithWorld);
+touchInteractButton.addEventListener("click", interactWithWorld);
+fireActionButton.addEventListener("click", firePulse);
+touchFireButton.addEventListener("click", firePulse);
 window.addEventListener("gamepadconnected", (event) => {
   inputStatusElement.textContent =
-    `${event.gamepad.id} connected · left stick move · right stick look · A run`;
+    `${event.gamepad.id} connected · left stick move/drive · right stick look · A run · X enter · RT pulse`;
 });
 window.addEventListener("gamepaddisconnected", () => {
   inputStatusElement.textContent =
-    "WASD / arrows · Touch stick · Gamepad left stick";
+    "WASD / arrows · E enter/exit · F pulse · Touch controls · Gamepad sticks";
 });
 document.addEventListener("visibilitychange", () => {
   previousFrameTime = 0;

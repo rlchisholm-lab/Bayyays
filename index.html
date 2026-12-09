@@ -43,6 +43,8 @@
 #loading-progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #39b9f1, #a2e8ff); }
 #loading-progress:not([value])::-webkit-progress-value { width: 32%; animation: loading-bar-sweep 1.3s ease-in-out infinite alternate; }
 @keyframes loading-bar-sweep { from { transform: translateX(-8%); } to { transform: translateX(210%); } }
+#local-world-link { position: fixed; z-index: 2147483647; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 10px 14px; border: 1px solid rgba(139,220,255,.55); border-radius: 999px; background: rgba(10,25,34,.88); color: #eaf8ff; font: 650 13px/1.2 system-ui,sans-serif; text-decoration: none; box-shadow: 0 6px 24px rgba(0,0,0,.4); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#local-world-link:hover { background: rgba(21,56,74,.96); }
 #loading-art .ls-logo { position: absolute; left: 2.333%; top: 69.182%; width: 19.318%; height: 33.118%; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 10) rgba(0,0,0,.55)); }
 #loading-art .ls-busy { position: absolute; right: 4.545%; top: auto; left: auto; bottom: 4.676%; display: flex; align-items: flex-start; gap: calc(var(--u) * 24); color: #fff; text-align: right; }
 #loading-art .ls-busy > div > span { display: block; font: 700 calc(var(--u) * 14)/1 Arial, 'Helvetica Neue', Helvetica, sans-serif; letter-spacing: calc(var(--u) * 0.9); text-transform: uppercase; white-space: nowrap; }
@@ -105,6 +107,7 @@ margin-top: 4px;
 <div id="loading-art"><div class="ls-gallery" data-loading-gallery aria-hidden="true"><div class="gallery-slide"><img alt=""></div><div class="gallery-slide"><img alt=""></div></div><div class="ls-vignette"></div><img class="ls-logo" src="images/logo-256.webp" alt="Bayday" draggable="false" fetchpriority="high"><div class="ls-busy"><div><span id="loading-text"></span><small id="loading-assets"></small><div class="ls-meter"><small id="loading-estimate">Estimated load: calculating…</small><progress id="loading-progress" aria-label="Game loading progress"></progress></div></div><img class="ls-spin" src="images/ring-resize.svg" width="24" height="24" alt="" aria-hidden="true"></div></div>
 <div class="ls-vol" data-level="high"><button type="button" class="ls-vol-icon" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.5 19V5L7.6 9.2H4z" fill="currentColor"></path><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="w1" d="M15.6 9.4a3.7 3.7 0 0 1 0 5.2"></path><path class="w2" d="M18.3 6.8a7.4 7.4 0 0 1 0 10.4"></path><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"></path></g></svg></button><div class="ls-vol-pop"><div class="ls-vol-track" role="slider" tabindex="0" aria-label="Music volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div class="ls-vol-fill"></div></div></div></div>
 </div>
+<a id="local-world-link" href="scene-preview.html">3D World Playtest</a>
 <script type="module" src="js/telemetry-entry.js"></script>
 <script type="module" src="js/loading-gallery.js"></script>
 <script type="module" src="js/loading-progress.js"></script>
